@@ -1,0 +1,577 @@
+% Designing 2027 Design & AI Challenge. Six pages maximum, including references and appendices.
+\documentclass[conference]{IEEEtran}
+
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\title{AI-Assisted Concept Design of a Nature Park App}
+
+\author{
+  \IEEEauthorblockN{Alcino Cunha}
+  \IEEEauthorblockA{INESC TEC \& University of Minho, Portugal\\
+  alcino@di.uminho.pt}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We applied Daniel Jackson's concept design methodology to a nature
+park app for sharing wildlife sightings, supporting park management,
+and discouraging overcrowding. In a single study run with GPT-6.1 Sol
+and extra-high reasoning, we examined three tasks separately. We
+identified reusable concepts, specified their state and actions, and
+designed reactions to coordinate them. The third task also included
+checking the resulting composition against global safety invariants.
+\end{abstract}
+
+\section{Case Study}
+
+We chose Michel Chaudron's Bainomugisha Nature Park (BNP) case
+study~\cite{chaudron-nature-park}, which describes a wildlife app for
+visitors and guides at a large African nature park.
+
+We focused on three functions. Wildlife sighting sharing lets visitors
+report sightings and view those from the past 24 hours on a map.
+The park management and
+control centre function displays sightings and vehicle locations and
+archives sighting records for long-term monitoring of animal populations.
+Visitor overload prevention lets park staff set visitor limits for areas
+of the park. When an area reaches its limit, the system withholds sightings
+in that area from visitors while continuing to archive them.
+
+We found these functions the most interesting and specific to the nature
+park setting because they connect the visitor experience with park
+operations and wildlife monitoring. We also expected them to offer the most
+scope for exploring distinct design alternatives.
+
+\section{Design Task}
+
+Our overall goal was to apply Daniel Jackson's concept design methodology,
+presented in \emph{The Essence of Software}~\cite{jackson-essence-of-software},
+to the selected functionality of the BNP app. In this approach, a \emph{concept}
+is an independently understandable unit of software behavior that serves
+a specific user-facing \emph{purpose}. Each concept defines its own \emph{state} and
+\emph{actions}, and its operational \emph{principle} describes a representative
+scenario that shows how its behavior serves that purpose. A more recent
+formulation of the methodology uses \emph{reactions} to coordinate actions
+across concepts. A reaction specifies which follow-up actions to perform
+in response to a given action, subject to conditions on concept
+state~\cite{mit-decomposing-into-concepts}.
+
+Figure~\ref{fig:beaconing} shows \texttt{Beaconing}, a candidate concept for
+the BNP app, specified using the latest concept design
+guidelines~\cite{mit-specifying-concepts}. Its
+purpose states the benefit of a beacon, and its operational principle
+illustrates that benefit through a drop followed by automatic expiration.
+The external type
+\texttt{Subject} is supplied when the concept is instantiated. The state
+is written in a notation known as \emph{Simple State Form} (SSF)~\cite{mit-specifying-concept-state}, which here declares a set of beacons and
+associates each beacon with a subject, a position, and an expiration
+time.
+
+Each action has a typed signature. Its \texttt{where} clause states when
+the action can occur, and its \texttt{then} clause describes the change
+to the state and any outputs. For example,
+\texttt{drop} requires an expiration time in the future and returns the
+new beacon. The \texttt{system} keyword marks \texttt{expire} as an
+action that the system performs autonomously.
+
+\begin{figure}[t]
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true]
+concept Beaconing [Subject]
+purpose
+  Draw attention to a subject at a position
+  for a limited time.
+principle
+  If you drop a beacon, the system expires it
+  after its expiration time, unless you withdraw
+  it first.
+state
+  a set of Beacons with
+    a Subject
+    a Position
+    an expiration DateTime
+actions
+  drop(subject: Subject, position: Position,
+       expiration: DateTime):
+       returns (beacon: Beacon)
+    where expiration > now
+    then create a beacon with the given subject,
+         position, and expiration, and return it
+  withdraw(beacon: Beacon)
+    where beacon exists
+    then remove beacon
+  system expire(beacon: Beacon)
+    where beacon exists and beacon.expiration < now
+    then remove beacon
+\end{lstlisting}
+\caption{Specification of the Beaconing concept.}
+\label{fig:beaconing}
+\end{figure}
+
+Another concept that might be useful for the BNP app is
+\texttt{LiveTracking}, which lets an entity share its position through one
+or more tracks. A new track starts without a position or timestamp. Each
+position update records the new position and the current time on all of
+the entity's tracks, which can be deleted independently.
+
+\begin{figure}[!tb]
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true]
+reaction dropPositionBeacon
+when LiveTracking.update(vehicle, position)
+then Beaconing.drop(vehicle, position,
+                    now + lifetime)
+
+reaction withdrawVehicleBeacons
+when LiveTracking.delete(track)
+where vehicle = track.entity
+      tracks(vehicle) = {track}
+      beacon is in Beaconing.Beacons
+      beacon.subject = vehicle
+then Beaconing.withdraw(beacon)
+\end{lstlisting}
+\caption{Reactions for the vehicle-trail mini-application.}
+\label{fig:vehicle-trail}
+\end{figure}
+
+One simple application we could build with these two concepts displays
+a vehicle's recent trail. We use \texttt{Vehicle} for both \texttt{Entity}
+and \texttt{Subject}.
+The first reaction in Fig.~\ref{fig:vehicle-trail} drops a beacon
+with a fixed positive lifetime at each position update. The second
+withdraws the vehicle's remaining beacons when its last track is deleted.
+The system evaluates a reaction's \texttt{where} clause in the pre-state
+of the triggering \texttt{when} action. After the trigger, it schedules
+one \texttt{then} action for each satisfying binding of the free variables
+in that clause. In the deletion reaction, the track determines the
+vehicle, so the system schedules one withdrawal for each matching
+\texttt{beacon}. We assume no prescribed order among the scheduled
+actions. The system may choose any pending reaction action to execute next.
+
+Global safety invariants may constrain the combined state of an application.
+In the vehicle-trail example, every beacon must refer to a vehicle with
+at least one open track. We require this invariant to hold only in
+settled states, when no reaction actions are pending. Deleting a
+vehicle's last track can temporarily leave its beacons in place until
+the scheduled withdrawals run. Such invariants can be checked by bounded
+model checking with Alloy~\cite{jackson-software-abstractions}. Prior work
+demonstrated this approach with Alloy~6~\cite{alloy6} for an earlier,
+more restrictive version of the concept specification
+language~\cite{cunha-verified-concept-design}.
+
+We divided the design work for the selected BNP functionality into three
+tasks.
+\begin{enumerate}
+  \item Identify the concepts needed to address the selected requirements.
+  \item Specify each selected concept.
+  \item Specify the reactions that compose the concepts and verify the
+        resulting design against global safety invariants.
+\end{enumerate}
+
+Meng and Jackson argue that independent concepts and explicit coordination
+rules make software more legible by aligning its structure with observable
+behavior~\cite{meng-jackson-legible-software}. In their RealWorld study,
+a large language model (LLM) generated concept specifications,
+implementations based on those specifications, and coordination rules
+they still called \emph{synchronizations}.
+They evaluated the generated backend through tests. We adapt their approach
+to BNP by making concept identification a separate task and checking
+global safety invariants at the design level.
+
+\section{Interaction Style}
+
+We wanted to assess the effectiveness of AI assistance on each design
+task separately. Each task started from inputs we prepared independently
+of the assistant's outputs on the other tasks. In particular, we first assembled a
+catalogue of concepts we considered suitable for the selected BNP
+functionality and wrote their full specifications by hand, to serve as inputs for the second and third task.
+
+\subsection{Concept Identification}
+
+We tried two ways to build the catalogue of reusable concepts. In the
+first approach, we requested the full catalogue, concrete types, and
+concept instantiations in a single response. In the incremental approach,
+we requested one concept at a time. Every query started in a fresh session
+to limit the influence of the assistant's earlier reasoning. In both
+approaches, we asked for examples of each concept's use in other apps
+to make reusability an explicit criterion.
+
+\noindent\emph{Full-catalogue prompt, lightly edited for grammar and citation
+formatting.}
+
+\begin{quote}
+\small
+I would like to design an app for a nature park (see the
+requirements~\cite{chaudron-nature-park}) using Daniel Jackson's concept
+design theory, as introduced in his book \emph{The Essence of
+Software}~\cite{jackson-essence-of-software}. More specifically, I want to
+focus on sharing wildlife sightings (excluding notifications), park
+management and the control centre, and visitor overload prevention.
+Assume each visitor is a vehicle.
+
+For now, I would like to identify which concepts to use. See the MIT
+course notes for guidance on what a concept is and how to identify
+concepts~\cite{mit-what-a-concept-is,mit-identifying-concepts}. Suggest a
+catalogue of reusable concepts that could implement the selected
+functionality. For each concept, give its name, parameters, purpose,
+operational principle, and examples of its use in other apps. Tell me
+which concrete types you would use in the app and how you would
+instantiate the concepts.
+\end{quote}
+
+In the incremental approach, the initial prompt requested a single
+reusable concept along with its \textquotedblleft{}name, purpose, and
+operational principle, and uses of that concept in other apps\textquotedblright.
+In each follow-up, we restated the problem and supplied the concepts
+under consideration. For example, one prompt gave the name and purpose
+of \texttt{Geofencing} and asked, \textquotedblleft{}If this concept is not
+enough, suggest one more reusable concept [\ldots]\textquotedblright.
+We repeated the sufficiency check until the assistant proposed no
+further additions.
+
+\subsection{Concept Specification}
+
+For each concept in the manually prepared catalogue, we started a fresh
+session and requested its complete specification in a single response.
+Each prompt supplied the concept's name, purpose, and operational
+principle. We presented each concept independently of the BNP app to
+encourage a reusable specification.
+
+The prompts linked to MIT course notes on specifying concepts, declaring
+state, defining concepts, and
+avoiding common flaws~\cite{mit-specifying-concepts,mit-specifying-concept-state,mit-defining-concepts,mit-flaws-in-concept-definitions}.
+The notes contained worked examples of concept definitions and state
+declarations that the assistant could consult.
+
+\smallskip
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\noindent
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.48\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Concept and parameters} & \textbf{Purpose} \\
+\hline
+\texttt{Beaconing[Subject]} &
+  Draw attention to a \texttt{Subject} at a position for a limited time. \\
+\texttt{LiveTracking[Entity]} &
+  Allow an \texttt{Entity} to share their position with others. \\
+\texttt{Logging[Event]} &
+  Preserve a dated history of \texttt{Event}s. \\
+\texttt{Thresholding[Quantity]} &
+  Determine whether a monitored \texttt{Quantity} meets a configured threshold and report status changes. \\
+\hline
+\end{tabularx}\par
+}
+\smallskip
+
+The \texttt{Beaconing} prompt supplied the purpose given in the catalogue
+and the principle \textquotedblleft{}If you drop a beacon the system will
+automatically expire it when the current datetime reaches its expiration,
+if the beacon is not withdrawn first.\textquotedblright{} The last
+sentence specified the requested output.
+
+\begin{quote}
+\small
+Give me the types used in the concept (namely the external types), its
+state and action specifications.
+\end{quote}
+
+\subsection{Reaction Specification and Verification}
+
+The initial prompt pointed to the case-study description and
+the four manually written specifications of the concepts we wanted to use. It also gave a markdown file with the concrete types to be used, the concept instantiations, and
+some desired global safety invariants. It also defined which user-interface actions could initiate interactions in the app.
+The prompt asked the assistant to \textquotedblleft{}Propose reactions to
+synchronize the concepts in order to implement the desired
+functionalities\textquotedblright{} and add the reactions to
+the input markdown file. It also linked to the course guidance
+on reactions~\cite{mit-decomposing-into-concepts}. The initially supplied invariants were roughly:
+\begin{itemize}
+  \item Each vehicle has at most one track.
+  \item The amount of vehicles in each monitored region is the number of tracks whose last position is inside that region.
+  \item For each species, position, and expiration, a beacon with those values is displayed iff there exists a sighting with that species and position and loggedAt = expiration - 24h, and either the position is outside every monitored region or its  monitored regions are still under the limit.
+\end{itemize}
+
+We then asked the assistant how it checked the reactions and which
+assumptions those checks relied on (Section~\ref{sec:evaluation}).
+
+\section{Design Artifact}
+\label{sec:design-artifact}
+
+We report the artifacts from a single run of the study using GPT-6.1 Sol
+with the \emph{extra high} reasoning setting. LLM outputs can vary across
+runs with the same model and prompts. This variability, along with
+potential differences between models, limits the generalizability of
+our findings.
+
+\subsection{Concept Identification}
+
+The assistant proposed a catalogue of seven reusable concepts in a single
+response.
+
+\smallskip
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\noindent
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.48\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Concept and parameters} & \textbf{Purpose} \\
+\hline
+\texttt{EventRecording}\allowbreak\mbox{\texttt{[Actor, Event, Data]}} &
+  Preserve attributable reports of occurrences for later consultation. \\
+\texttt{ExpiringCollection[Item]} &
+  Keep a collection relevant by automatically removing membership after a
+  deadline. \\
+\texttt{Publishing[Item, Audience]} &
+  Control which material is available to each audience. \\
+\texttt{LocationTracking[Entity]} &
+  Maintain an entity's latest known position and its freshness. \\
+\texttt{Geofencing[Entity, Zone]} &
+  Establish whether moving entities are inside user-defined geographical
+  boundaries. \\
+\texttt{ThresholdMonitoring}\allowbreak\texttt{[Metric]} &
+  Recognize when a measured quantity reaches a configured limit. \\
+\texttt{MapAnnotation[Feature]} &
+  Help people understand geographically situated information. \\
+\hline
+\end{tabularx}\par
+}
+\smallskip
+
+Both catalogues include concepts for recording sightings, tracking
+vehicles, and monitoring capacity. In the manual design, reactions detect
+entries and exits from vehicle positions and update the counts held by
+\texttt{Thresholding}. The assistant proposed a separate
+\texttt{Geofencing} concept to track region membership and identify
+entries and exits. This makes membership available to other features that
+depend on it.
+
+The manual design uses \texttt{Beaconing} to display temporary sightings
+on the visitor map. The assistant's catalogue separates the work into
+expiry (\texttt{ExpiringCollection}), audience-specific visibility
+(\texttt{Publishing}), and map placement (\texttt{MapAnnotation}).
+
+The two approaches yielded surprisingly similar catalogues. Four
+concepts had the same names.
+\texttt{SelectiveSharing} and \texttt{TimeWindowing} served
+roles similar to \texttt{Publishing} and \texttt{ExpiringCollection},
+respectively. For map presentation, the final response suggested
+\texttt{MapLayering} as an optional concept for showing and hiding
+layers.
+
+\subsection{Concept Specification}
+
+The generated specifications captured much of the same core behavior
+as the manual versions. The main differences were:
+
+\begin{enumerate}
+  \item The generated \texttt{LiveTracking} retained stopped tracks
+        and their final positions, as the supplied principle describes.
+        Updates applied to all active tracks of an entity. The manual
+        version deleted tracks and timestamped position updates. The
+        generated version also made \texttt{Position} a type parameter.
+  \item Both versions of \texttt{Logging} preserved every entry. The
+        generated version stored entries in recording order and took
+        the event time as input. The manual version stored a set of
+        entries and timestamped each entry when it was recorded.
+  \item Both versions of \texttt{Thresholding} changed the count by one
+        and reported transitions across a strict threshold. The generated
+        version derived status from the count and threshold, returned
+        the new status on a transition, and allowed the threshold to
+        change during monitoring. The manual version stored status and
+        returned a Boolean change flag.
+\end{enumerate}
+
+The generated \texttt{Beaconing} just added \texttt{Position} as a second
+type parameter alongside \texttt{Subject}. Both versions specify that
+ expiration should be automatic. 
+
+\subsection{Reaction Specification}
+
+The final design incorporates the changes discussed in
+Section~\ref{sec:reaction-verification}. In particular it adds an invariant requiring
+monitored regions to not overlap. This extra invariant was required to avoid a subtle bug in the initial design, when overlapping regions were still permitted.
+
+The design has 12 reactions across five concept instances. Three
+handle visits and position updates, two record and display sightings,
+five set up monitored regions and maintain vehicle counts, and two
+hide and restore sightings as counts cross their limits.
+
+The app displays sightings through \texttt{VisitorMap}, an instance of
+\texttt{Beaconing} with \texttt{Species} as its \texttt{Subject} type.
+Figure~\ref{fig:position-update-cascade} shows how a position update can
+affect the visitor map. The entry and exit reactions compare the track's
+previous position, if it has one, with the new position passed to
+\texttt{LiveTracking.update}. A move between monitored regions schedules
+an increment for the destination and a decrement for the source. If the
+destination reaches its limit, the increment reports a status change
+and triggers withdrawal of its unexpired beacons. If the source falls
+below its limit, the decrement reports a status change and triggers
+restoration of unexpired sightings from the log. The two branches
+affect disjoint sets of positions, so pending actions from either
+branch can execute next.
+
+\begin{figure}[!tb]
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true]
+reaction countEntry
+when LiveTracking.update(vehicle, position)
+where track is in tracks(vehicle)
+      region is in Thresholding.Monitored
+      not inRegion(track, region)
+      inside(region, position)
+then Thresholding.increase(region)
+
+reaction countExit
+when LiveTracking.update(vehicle, position)
+where track is in tracks(vehicle)
+      region is in Thresholding.Monitored
+      inRegion(track, region)
+      not inside(region, position)
+then Thresholding.decrease(region)
+
+reaction hideOverloadedRegion
+when Thresholding.increase(region):
+     returns (changed)
+where changed = True
+      beacon is in VisitorMap.Beacons
+      beacon.expiration > now
+      inside(region, beacon.position)
+then VisitorMap.withdraw(beacon)
+
+reaction restoreRecoveredRegion
+when Thresholding.decrease(region):
+     returns (changed)
+where changed = True
+      (species, position, expiration)
+        is in recentSightings
+      inside(region, position)
+      not shown(species, position, expiration)
+then VisitorMap.drop(species, position, expiration)
+\end{lstlisting}
+\caption{Reactions in the cascade from a vehicle position update.}
+\label{fig:position-update-cascade}
+\end{figure}
+
+The set \texttt{recentSightings} contains distinct tuples of species,
+position, and expiration from the log. It includes only tuples whose
+expiration, 24 hours after logging, is still in the future.
+\texttt{shown} tests whether a beacon with that tuple already exists.
+
+\section{Evaluation of AI Output}
+\label{sec:evaluation}
+
+Concept identification and specification admit multiple plausible
+designs. We compared their outputs qualitatively with our manual
+catalogue and specifications (Section~\ref{sec:design-artifact}). We
+focused our detailed evaluation on reaction design because the global
+safety invariants give an explicit correctness criterion for the
+composed app. They must hold once reactions settle for every permitted
+order of pending actions, giving us a concrete basis for examining the
+assistant's verification claims.
+
+\subsection{Reaction Verification}
+\label{sec:reaction-verification}
+
+After proposing the initial reaction set, the assistant reported, \textquotedblleft{}The modeled design passed
+103,800 interaction checks, including overlapping regions and
+expiration.\textquotedblright{} The assistant ran these checks on its own
+initiative. We then asked how it had checked the reactions and what
+assumptions the simulation relied on.
+
+When we asked, \textquotedblleft{}What do
+you mean by interaction checks?\textquotedblright{} it described 200
+simulation runs with 19 targeted steps and 500 randomly selected steps
+each. The total included repeated and ineffective requests. When asked
+whether the simulation had found bugs, it said the checks passed on
+the first run and acknowledged that \textquotedblleft{}the simulator
+closely followed my design and could share its mistakes.\textquotedblright{}
+
+We then asked, \textquotedblleft{}What were the assumptions in the
+verification that you think should be independently reviewed?\textquotedblright{}
+The simulator had assumed that all descendants of a reaction ran before
+its pending siblings. Our intended semantics allow any pending reaction
+to run next, but we missed that clarification in the initial prompt. When a vehicle enters two overlapping regions and both
+reach capacity, both count updates can run before either withdrawal.
+This can schedule two withdrawals of the same beacon. The first removes
+it, leaving the second withdrawal disabled.
+
+Supporting overlapping regions required more complex reaction guards. To
+simplify the design, we required monitored regions to be disjoint and
+added a guard that rejects overlapping region definitions. The assistant
+reported that the revised design passed simulation checks for overlap
+rejection and arbitrary ordering of pending reactions.
+
+\section{Reflections}
+
+These reflections draw on the reported study and an earlier exploratory
+attempt. In that attempt, we passed each task's output to the next and
+refined the outputs through extended discussions with the assistant.
+
+We found concept identification the least satisfying task. Several
+catalogues can cover the same requirements, and the choice depends on
+what the designer values. The designer's \texttt{Beaconing} concept
+packages the lifecycle of a temporary map marker in one concept. The
+assistant's decomposition makes expiry, audience access, and map
+placement available for independent reuse. Comparing the two proposals
+made the trade-off between a compact catalogue and finer-grained reuse
+explicit.
+
+Concept specification was more satisfactory, in line with Meng and
+Jackson's account of generating concept
+specifications~\cite{meng-jackson-legible-software}. Supplying a purpose
+and an operational principle narrowed the design choices. The principle
+also gave us a concrete behavior to check, such as what happens to the
+last position of a stopped track.
+
+Reaction specification gave us an explicit app-level correctness
+criterion in the global safety invariants. Using the same AI assistant
+to design and verify the reactions risks carrying a mistaken assumption
+into both the design and the verification model. In both attempts, we
+found assumptions that the assistant had left implicit in its
+verification. In the reported run, its scheduling rule excluded the
+execution orders that exposed the duplicate withdrawal
+(Section~\ref{sec:reaction-verification}). Questioning the assistant
+can expose some of these assumptions. The verification artifacts still
+need independent review to establish which behaviors the checks cover.
+
+\section{Open Challenges}
+
+\subsection{AI-Friendly Resources}
+
+The course notes we supplied are lengthy and spread across several
+pages. The examples mainly illustrate individual concepts and parts of
+the notation. A compact reference for LLM prompts should include
+complete worked application specifications that illustrate the
+expected output of each task.
+
+\subsection{Formal Syntax and Semantics of Reactions}
+
+The course notes document how to specify individual concepts.
+Cunha~\cite{cunha-verified-concept-design} gives a formal semantics for a
+restricted reaction language. Extending it to the full language would give
+designers and verification tools a common reference for guard
+evaluation, scheduling, and when invariants must hold. A verification
+report could then state how its model applies these rules and which
+app-specific assumptions and bounds it uses.
+
+\subsection{Symbolic Translation for Verification}
+
+A symbolic translator could turn concept and reaction specifications
+into input for a model checker using explicit translation rules.
+Cunha~\cite{cunha-verified-concept-design} uses an LLM guided by rules
+and examples to translate the specifications into Alloy. A symbolic
+translator for the full language would require a formal source syntax
+and semantics.
+
+\section*{Acknowledgment}
+
+GPT-6.2 Sol assisted in drafting this submission from detailed outlines
+provided by the author.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
