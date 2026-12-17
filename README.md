@@ -1,5 +1,4 @@
-# BNP
-AI-Assisted Concept Design of a Nature Park App
+# AI-Assisted Concept Design of a Nature Park App
 
 ## Interactions with the assistant
 
