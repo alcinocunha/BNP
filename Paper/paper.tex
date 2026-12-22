@@ -187,7 +187,33 @@ We wanted to assess the effectiveness of AI assistance on each design
 task separately. Each task started from inputs we prepared independently
 of the assistant's outputs on the other tasks. In particular, we first assembled a
 catalogue of concepts we considered suitable for the selected BNP
-functionality and wrote their full specifications by hand, to serve as inputs for the second and third task.
+functionality and wrote their full specifications by hand, to serve as inputs for the second and third task. The proposed concept catalogue is shown on Table~\ref{tab:designercatalogue}. The beaconing concept specification displayed in Figure~\ref{fig:beaconing} is one of the concept specifications written by the human designer.
+
+\begin{table}
+\caption{Concept catalogue proposed by the human designer}
+\label{tab:designercatalogue}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\noindent
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.48\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Concept and parameters} & \textbf{Purpose} \\
+\hline
+\texttt{Beaconing[Subject]} &
+  Draw attention to a \texttt{Subject} at a position for a limited time. \\
+\texttt{LiveTracking[Entity]} &
+  Allow an \texttt{Entity} to share their position with others. \\
+\texttt{Logging[Event]} &
+  Preserve a dated history of \texttt{Event}s. \\
+\texttt{Thresholding[Quantity]} &
+  Determine whether a monitored \texttt{Quantity} meets a configured threshold and report status changes. \\
+\hline
+\end{tabularx}\par
+}
+\end{table}
+
+
 
 \subsection{Concept Identification}
 
@@ -197,7 +223,8 @@ concept instantiations in a single response. In the incremental approach,
 we requested one concept at a time. Every query started in a fresh session
 to limit the influence of the assistant's earlier reasoning. In both
 approaches, we asked for examples of each concept's use in other apps
-to make reusability an explicit criterion.
+to make reusability an explicit criterion. Since this was the most creative design task, we also did multiple runs of the experiment to assess the impact of nondeterminism and diversity of the proposed catalogues.
+
 
 \noindent\emph{Full-catalogue prompt, lightly edited for grammar and citation
 formatting.}
@@ -229,16 +256,13 @@ In each follow-up, we restated the problem and supplied the concepts
 under consideration. For example, one prompt gave the name and purpose
 of \texttt{Geofencing} and asked, \textquotedblleft{}If this concept is not
 enough, suggest one more reusable concept [\ldots]\textquotedblright.
-We repeated the sufficiency check until the assistant proposed no
-further additions.
+We repeated the sufficiency check until the assistant reported that no additional concepts are strictly necessary to implement the desired functionality.
 
 \subsection{Concept Specification}
 
 For each concept in the manually prepared catalogue, we started a fresh
 session and requested its complete specification in a single response.
-Each prompt supplied the concept's name, purpose, and operational
-principle. We presented each concept independently of the BNP app to
-encourage a reusable specification.
+Each prompt supplied the concept's name and purpose. We presented each concept independently of the BNP app to encourage a reusable specification.
 
 The prompts linked to MIT course notes on specifying concepts, declaring
 state, defining concepts, and
@@ -246,37 +270,13 @@ avoiding common flaws~\cite{mit-specifying-concepts,mit-specifying-concept-state
 The notes contained worked examples of concept definitions and state
 declarations that the assistant could consult.
 
-\smallskip
-{\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\noindent
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.48\columnwidth}>{\raggedright\arraybackslash}X@{}}
-\hline
-\textbf{Concept and parameters} & \textbf{Purpose} \\
-\hline
-\texttt{Beaconing[Subject]} &
-  Draw attention to a \texttt{Subject} at a position for a limited time. \\
-\texttt{LiveTracking[Entity]} &
-  Allow an \texttt{Entity} to share their position with others. \\
-\texttt{Logging[Event]} &
-  Preserve a dated history of \texttt{Event}s. \\
-\texttt{Thresholding[Quantity]} &
-  Determine whether a monitored \texttt{Quantity} meets a configured threshold and report status changes. \\
-\hline
-\end{tabularx}\par
-}
-\smallskip
-
 The \texttt{Beaconing} prompt supplied the purpose given in the catalogue
-and the principle \textquotedblleft{}If you drop a beacon the system will
-automatically expire it when the current datetime reaches its expiration,
-if the beacon is not withdrawn first.\textquotedblright{} The last
+\textquotedblleft{}To draw attention to a subject in a position for a limited time.\textquotedblright{} The last
 sentence specified the requested output.
 
 \begin{quote}
 \small
-Give me the types used in the concept (namely the external types), its
-state and action specifications.
+Return a markdown with the purpose, operational principle, types (including external types), state, and actions, each in a separate section. 
 \end{quote}
 
 \subsection{Reaction Specification and Verification}
@@ -301,13 +301,19 @@ assumptions those checks relied on (Section~\ref{sec:evaluation}).
 \section{Design Artifact}
 \label{sec:design-artifact}
 
-We report the artifacts from a single run of the study using GPT-6.1 Sol
-with the \emph{extra high} reasoning setting. LLM outputs can vary across
-runs with the same model and prompts. This variability, along with
-potential differences between models, limits the generalizability of
-our findings.
+Permalinks to all the interactions with the assistant can be found at the case study GitHub repository.
+\begin{center}
+  \url{https://github.com/alcinocunha/BNP}
+\end{center}
+The repository also includes the markdown files with the concept specifications produced both by the human designer and AI assistant, as well as the input and final BNP app specification (with the reactions proposed by the assistant).
 
 \subsection{Concept Identification}
+
+LLM outputs can vary across
+runs with the same model and prompts. This variability is many times a problem, but can be an asset in creative tasks such as this one. As such, we report the artifacts from three runs of the study using both GPT-6.1 Sol
+and GPT-6.3 Astra with the \emph{extra high} reasoning setting. 
+
+
 
 The assistant proposed a catalogue of seven reusable concepts in a single
 response.

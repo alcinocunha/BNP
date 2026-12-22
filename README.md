@@ -20,7 +20,7 @@ GPT-6.3 Astra Extra High:
 
 ### Concept identification incremental
 
-One run with each model. 
+Three runs with each model. 
 
 GPT-6.1 Sol Extra High:
 
@@ -31,6 +31,21 @@ GPT-6.1 Sol Extra High:
 5. https://chatgpt.com/share/e/6b23ab1a-8dbc-8328-b174-5fcf581a5b27
 6. https://chatgpt.com/share/e/6b23ae0b-8120-8328-8bf3-eb9fe8a6e7c3
 7. https://chatgpt.com/share/e/6b23ae7a-26d4-8325-ac87-8af865e9f951
+
+1. https://chatgpt.com/share/e/6b2a3045-de48-832b-b8b8-01a4d09a7c99
+2. https://chatgpt.com/share/e/6b2a318c-a044-8327-ac9a-03cae2f60e0b
+3. https://chatgpt.com/share/e/6b2a32c7-3870-8325-a980-14b2ce46f707
+4. https://chatgpt.com/share/e/6b2a33a1-6aa0-8329-9504-6def4808925e
+5. https://chatgpt.com/share/e/6b2a346e-aaa8-8326-bcf4-ecc51cc366c3
+
+1. https://chatgpt.com/share/e/6b2a3585-9288-832b-9b51-f44c5a04b78f
+2. https://chatgpt.com/share/e/6b2a371c-860c-8327-98f0-f633c4effd93
+3. https://chatgpt.com/share/e/6b2a3827-808c-832a-a415-a7250751a713
+4. https://chatgpt.com/share/e/6b2a38fa-c260-8333-b6de-6056a918917f
+5. https://chatgpt.com/share/e/6b2a39a4-5960-832d-b18c-93757675c904
+6. https://chatgpt.com/share/e/6b2a3a62-0624-8325-a3b8-6d9cf76961fe
+7. https://chatgpt.com/share/e/6b2a3b3f-4ad0-832d-a7c2-dfaf6231989d
+8. https://chatgpt.com/share/e/6b2a3c05-92a8-8333-b2d8-49994acecd14
 
 GPT-6.3 Astra Extra High:
 
@@ -43,6 +58,25 @@ GPT-6.3 Astra Extra High:
 7. https://chatgpt.com/share/e/6b23b66e-b858-8331-99e4-5ce40737c9b0
 8. https://chatgpt.com/share/e/6b23b818-062c-8326-b9bc-2e3f69ed466c
 9. https://chatgpt.com/share/e/6b23b92e-b7c0-8329-b3ea-252e5410bc30
+
+1. https://chatgpt.com/share/e/6b2a3cd9-fc14-8331-9111-26828608a6af
+2. https://chatgpt.com/share/e/6b2a3da3-95a4-832d-a097-41669dd68667
+3. https://chatgpt.com/share/e/6b2a3ebd-a19c-832d-b927-d2b7ce29846d
+4. https://chatgpt.com/share/e/6b2a3fdd-933c-8332-be51-3c91b666247c
+5. https://chatgpt.com/share/e/6b2a41da-f490-832c-a1d7-53631a98c824
+6. https://chatgpt.com/share/e/6b2a42c5-8ff8-832d-93b6-62e4bcced820
+7. https://chatgpt.com/share/e/6b2a439d-0ef4-8330-89f6-8a3001e9efa9
+8. https://chatgpt.com/share/e/6b2a4470-6ad0-8327-9ead-889ed5085d07
+9. https://chatgpt.com/share/e/6b2a44f4-5278-8332-9b2e-33dca46567bf
+
+1. https://chatgpt.com/share/e/6b2a45de-a410-8325-b1d3-ae93c292db11
+2. https://chatgpt.com/share/e/6b2a4680-825c-8331-800a-dfa3e40ba2ed
+3. https://chatgpt.com/share/e/6b2a4711-8628-8333-8fca-ffdc400c031f
+4. https://chatgpt.com/share/e/6b2a47b1-33b0-8333-947b-c72059c85815
+5. https://chatgpt.com/share/e/6b2a4841-fc0c-8332-80d8-454a7ec7684c
+6. https://chatgpt.com/share/e/6b2a7962-eb30-8326-b265-b4c3003a63a2
+7. https://chatgpt.com/share/e/6b2a7a14-1938-832a-9e60-5af82fada2b6
+8. https://chatgpt.com/share/e/6b2a7ab5-a158-832f-b2e5-9a1e2a87eb9c
 
 ### Comparison of concept catalogues
 
