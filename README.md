@@ -32,11 +32,15 @@ GPT-6.1 Sol Extra High:
 6. https://chatgpt.com/share/e/6b23ae0b-8120-8328-8bf3-eb9fe8a6e7c3
 7. https://chatgpt.com/share/e/6b23ae7a-26d4-8325-ac87-8af865e9f951
 
+GPT-6.1 Sol Extra High:
+
 1. https://chatgpt.com/share/e/6b2a3045-de48-832b-b8b8-01a4d09a7c99
 2. https://chatgpt.com/share/e/6b2a318c-a044-8327-ac9a-03cae2f60e0b
 3. https://chatgpt.com/share/e/6b2a32c7-3870-8325-a980-14b2ce46f707
 4. https://chatgpt.com/share/e/6b2a33a1-6aa0-8329-9504-6def4808925e
 5. https://chatgpt.com/share/e/6b2a346e-aaa8-8326-bcf4-ecc51cc366c3
+
+GPT-6.1 Sol Extra High:
 
 1. https://chatgpt.com/share/e/6b2a3585-9288-832b-9b51-f44c5a04b78f
 2. https://chatgpt.com/share/e/6b2a371c-860c-8327-98f0-f633c4effd93
@@ -59,6 +63,8 @@ GPT-6.3 Astra Extra High:
 8. https://chatgpt.com/share/e/6b23b818-062c-8326-b9bc-2e3f69ed466c
 9. https://chatgpt.com/share/e/6b23b92e-b7c0-8329-b3ea-252e5410bc30
 
+GPT-6.3 Astra Extra High:
+
 1. https://chatgpt.com/share/e/6b2a3cd9-fc14-8331-9111-26828608a6af
 2. https://chatgpt.com/share/e/6b2a3da3-95a4-832d-a097-41669dd68667
 3. https://chatgpt.com/share/e/6b2a3ebd-a19c-832d-b927-d2b7ce29846d
@@ -68,6 +74,8 @@ GPT-6.3 Astra Extra High:
 7. https://chatgpt.com/share/e/6b2a439d-0ef4-8330-89f6-8a3001e9efa9
 8. https://chatgpt.com/share/e/6b2a4470-6ad0-8327-9ead-889ed5085d07
 9. https://chatgpt.com/share/e/6b2a44f4-5278-8332-9b2e-33dca46567bf
+
+GPT-6.3 Astra Extra High:
 
 1. https://chatgpt.com/share/e/6b2a45de-a410-8325-b1d3-ae93c292db11
 2. https://chatgpt.com/share/e/6b2a4680-825c-8331-800a-dfa3e40ba2ed
