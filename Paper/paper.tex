@@ -184,10 +184,13 @@ global safety invariants at the design level.
 \section{Interaction Style}
 
 We wanted to assess the effectiveness of AI assistance on each design
-task separately. Each task started from inputs we prepared independently
-of the assistant's outputs on the other tasks. In particular, we first assembled a
-catalogue of concepts we considered suitable for the selected BNP
-functionality and wrote their full specifications by hand, to serve as inputs for the second and third task. The proposed concept catalogue is shown on Table~\ref{tab:designercatalogue}. The beaconing concept specification displayed in Figure~\ref{fig:beaconing} is one of the concept specifications written by the human designer.
+task separately, without propagating shortcomings from one task to the
+next. We therefore assembled our own catalogue of reusable concepts
+(Table~\ref{tab:designercatalogue}) and wrote their full specifications
+by hand. We used the manually identified concepts as inputs to the
+second task and their specifications as inputs to the third.
+Figure~\ref{fig:beaconing} shows one of these specifications.
+
 
 \begin{table}
 \caption{Concept catalogue proposed by the human designer}
@@ -217,13 +220,15 @@ functionality and wrote their full specifications by hand, to serve as inputs fo
 
 \subsection{Concept Identification}
 
-We tried two ways to build the catalogue of reusable concepts. In the
-first approach, we requested the full catalogue, concrete types, and
-concept instantiations in a single response. In the incremental approach,
-we requested one concept at a time. Every query started in a fresh session
-to limit the influence of the assistant's earlier reasoning. In both
-approaches, we asked for examples of each concept's use in other apps
-to make reusability an explicit criterion. Since this was the most creative design task, we also did multiple runs of the experiment to assess the impact of nondeterminism and diversity of the proposed catalogues.
+We explored two approaches to building the catalogue of reusable
+concepts. In the first approach, we requested the full catalogue,
+concrete types, and concept instantiations in a single response.
+In the incremental approach, we requested one concept at a time.
+This allowed us to explore which concepts the assistant considered
+most useful to introduce first, and which additional concepts it
+considered necessary given those already identified. In both
+approaches, we asked for examples of each concept's use in other
+apps to make reusability an explicit criterion.
 
 
 \noindent\emph{Full-catalogue prompt, lightly edited for grammar and citation
@@ -249,14 +254,24 @@ which concrete types you would use in the app and how you would
 instantiate the concepts.
 \end{quote}
 
+
 In the incremental approach, the initial prompt requested a single
-reusable concept along with its \textquotedblleft{}name, purpose, and
-operational principle, and uses of that concept in other apps\textquotedblright.
-In each follow-up, we restated the problem and supplied the concepts
-under consideration. For example, one prompt gave the name and purpose
-of \texttt{Geofencing} and asked, \textquotedblleft{}If this concept is not
-enough, suggest one more reusable concept [\ldots]\textquotedblright.
-We repeated the sufficiency check until the assistant reported that no additional concepts are strictly necessary to implement the desired functionality.
+reusable concept along with its \textquotedblleft{}name, parameters,
+purpose, operational principle, and uses of that concept in other
+apps\textquotedblright.
+In each subsequent prompt, we restated the problem and supplied
+the names, parameters, and purposes of the concepts identified
+so far. For example, one
+prompt introduced \texttt{Geofencing} and asked,
+\textquotedblleft{}If this concept is not enough, suggest one more
+reusable concept [\ldots]\textquotedblright.
+Each query started in a fresh session so that only the explicitly
+supplied concepts were carried forward from previous responses.
+We repeated this process until the assistant considered the
+catalogue sufficient and we decided that further additions
+were unnecessary.
+
+
 
 \subsection{Concept Specification}
 
@@ -291,82 +306,208 @@ the input markdown file. It also linked to the course guidance
 on reactions~\cite{mit-decomposing-into-concepts}. The initially supplied invariants were roughly:
 \begin{itemize}
   \item Each vehicle has at most one track.
-  \item The amount of vehicles in each monitored region is the number of tracks whose last position is inside that region.
+  \item The number of vehicles in each monitored region is the number of tracks whose last position is inside that region.
   \item For each species, position, and expiration, a beacon with those values is displayed iff there exists a sighting with that species and position and loggedAt = expiration - 24h, and either the position is outside every monitored region or its  monitored regions are still under the limit.
 \end{itemize}
 
-We then asked the assistant how it checked the reactions and which
-assumptions those checks relied on (Section~\ref{sec:evaluation}).
+The assistant took the initiative to check the proposed reactions
+through simulation. We then asked how it performed these checks
+and which assumptions they relied on
+(Section~\ref{sec:evaluation}).
 
 \section{Design Artifact}
 \label{sec:design-artifact}
 
-Permalinks to all the interactions with the assistant can be found at the case study GitHub repository.
-\begin{center}
-  \url{https://github.com/alcinocunha/BNP}
-\end{center}
-The repository also includes the markdown files with the concept specifications produced both by the human designer and AI assistant, as well as the input and final BNP app specification (with the reactions proposed by the assistant).
+The assistant proposed several catalogues of reusable concepts,
+specified the four concepts in our manually prepared catalogue,
+and designed reactions to coordinate them in the BNP app.
+Our GitHub repository\footnote{\url{https://github.com/alcinocunha/BNP}}
+contains both the manual and AI-generated concept specifications,
+as well as the initial and final versions of the BNP app
+specification. The repository's README also provides links to
+all the interactions with the assistant.
 
 \subsection{Concept Identification}
 
-LLM outputs can vary across
-runs with the same model and prompts. This variability is many times a problem, but can be an asset in creative tasks such as this one. As such, we report the artifacts from three runs of the study using both GPT-6.1 Sol
-and GPT-6.3 Astra with the \emph{extra high} reasoning setting. 
+Concept identification was the most open-ended of the three design
+tasks. Although variability across LLM outputs can be problematic,
+it can be an asset when exploring alternative designs. To explore
+this variability, we performed three runs of each approach with
+each of two models, GPT-6.1 Sol and GPT-6.3 Astra, both using the
+\emph{extra high} reasoning setting.
 
 
+Tables~\ref{tab:one-shot} and~\ref{tab:incremental} summarize the
+results of the one-shot and incremental approaches, respectively.
+For each approach, we also detail the catalogue obtained in the
+first run with GPT-6.1 Sol. We grouped the one-shot proposals by
+similar purpose to facilitate comparison across runs. The assistant sometimes proposed additional supporting concepts, but we considered only the core ones. For the
+incremental approach, we preserved the order in which the assistant
+suggested the concepts.
 
-The assistant proposed a catalogue of seven reusable concepts in a single
-response.
 
-\smallskip
-{\footnotesize
+\begin{table*}[!t]
+\caption{One-shot concept catalogues grouped by similar purpose}
+\label{tab:one-shot}
+\centering
+\footnotesize
 \renewcommand{\arraystretch}{1.15}
-\noindent
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.48\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{6}{c}@{}}
 \hline
-\textbf{Concept and parameters} & \textbf{Purpose} \\
+ & \multicolumn{3}{c}{\textbf{GPT-6.1 Sol}}
+ & \multicolumn{3}{c}{\textbf{GPT-6.3 Astra}} \\
+\cline{2-4}\cline{5-7}
+\textbf{Purpose} & Run 1 & Run 2 & Run 3 & Run 1 & Run 2 & Run 3 \\
 \hline
-\texttt{EventRecording}\allowbreak\mbox{\texttt{[Actor, Event, Data]}} &
-  Preserve attributable reports of occurrences for later consultation. \\
-\texttt{ExpiringCollection[Item]} &
-  Keep a collection relevant by automatically removing membership after a
-  deadline. \\
-\texttt{Publishing[Item, Audience]} &
-  Control which material is available to each audience. \\
-\texttt{LocationTracking[Entity]} &
-  Maintain an entity's latest known position and its freshness. \\
-\texttt{Geofencing[Entity, Zone]} &
-  Establish whether moving entities are inside user-defined geographical
-  boundaries. \\
-\texttt{ThresholdMonitoring}\allowbreak\texttt{[Metric]} &
-  Recognize when a measured quantity reaches a configured limit. \\
-\texttt{MapAnnotation[Feature]} &
-  Help people understand geographically situated information. \\
+Recording & EventRecording & ObservationRecording & Reporting
+          & ObservationLogging & ObservationLogging & ObservationLogging \\
+Tracking  & PositionTracking & Tracking & Tracking
+          & Tracking & Tracking & Tracking \\
+Regions   & Geofencing & Geofencing & Geofencing
+          & Zoning & Zoning & Geofencing \\
+Capacity  & Thresholding & CapacityMonitoring & ThresholdMonitoring
+          & OccupancyMonitoring & CapacityMonitoring & CapacityMonitoring \\
+Recency   & TimeWindowing & Expiring & Expiring
+          & TimedPublishing & TimeWindowing & TimedSharing \\
+Sharing   & Sharing & Publishing & Sharing
+          & --- & --- & --- \\
+Map display & MapAnnotating & --- & MapAnnotating
+            & Mapping & MapPublishing & Mapping \\
 \hline
-\end{tabularx}\par
-}
-\smallskip
+\end{tabular*}
+\par\smallskip
+{\raggedright
+A dash indicates that no separate concept was proposed for that purpose.
+\par}
 
-Both catalogues include concepts for recording sightings, tracking
-vehicles, and monitoring capacity. In the manual design, reactions detect
-entries and exits from vehicle positions and update the counts held by
-\texttt{Thresholding}. The assistant proposed a separate
-\texttt{Geofencing} concept to track region membership and identify
-entries and exits. This makes membership available to other features that
-depend on it.
+\medskip
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X@{}}
+\hline
+\textnormal{\textbf{GPT-6.1 Sol, run 1}} &
+\textbf{Purpose (abridged)} \\
+\hline
+EventRecording[Reporter, Subject, Location] &
+  Preserve reports of occurrences for later consultation. \\
+PositionTracking[Entity, Position] &
+  Let observers find an entity's latest known position. \\
+Geofencing[Item, Region] &
+  Identify which items lie within designated geographic areas. \\
+Thresholding[Key] &
+  Detect when a monitored quantity reaches a configured limit. \\
+TimeWindowing[Item] &
+  Keep a collection current as a time window advances. \\
+Sharing[Item, Audience] &
+  Control which audiences can obtain an item over time. \\
+MapAnnotating[Feature] &
+  Help people locate and inspect information on a map. \\
+\hline
+\end{tabularx}
+\end{table*}
 
-The manual design uses \texttt{Beaconing} to display temporary sightings
-on the visitor map. The assistant's catalogue separates the work into
-expiry (\texttt{ExpiringCollection}), audience-specific visibility
-(\texttt{Publishing}), and map placement (\texttt{MapAnnotation}).
 
-The two approaches yielded surprisingly similar catalogues. Four
-concepts had the same names.
-\texttt{SelectiveSharing} and \texttt{TimeWindowing} served
-roles similar to \texttt{Publishing} and \texttt{ExpiringCollection},
-respectively. For map presentation, the final response suggested
-\texttt{MapLayering} as an optional concept for showing and hiding
-layers.
+
+\begin{table*}[!t]
+\caption{Incremental concept catalogues in order of suggestion}
+\label{tab:incremental}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c*{6}{c}@{}}
+\hline
+ & \multicolumn{3}{c}{\textbf{GPT-6.1 Sol}}
+ & \multicolumn{3}{c}{\textbf{GPT-6.3 Astra}} \\
+\cline{2-4}\cline{5-7}
+\textbf{Step} & Run 1 & Run 2 & Run 3 & Run 1 & Run 2 & Run 3 \\
+\hline
+1 & GeolocatedReporting & GeolocatedReporting & Geofencing
+  & OccupancyMonitoring & SmartCollection & FilteredSharing \\
+2 & OccupancyMonitoring & RegionalOccupancy & EventLogging
+  & ObservationSharing & LocationLogging & OccupancyMonitoring \\
+3 & SelectiveSharing & LocationTracking & Publishing
+  & LocationTracking & OccupancyMonitoring & ObservationLogging \\
+4 & LocationTracking & SelectiveSharing & ThresholdMonitoring
+  & Geofencing & LiveLocationTracking & LocationTracking \\
+5 & RegionDefining & --- & LocationTracking
+  & SelectivePublishing & AdmissionControl$^{\dagger}$ & Geofencing \\
+6 & Expiring & --- & Expiring
+  & HistoryKeeping & SelectiveSharing & MapLayering \\
+7 & --- & --- & MapBrowsing
+  & RollingWindow & Geofencing & TimeWindowing \\
+8 & --- & --- & --- & MapLayering & MapLayering & --- \\
+\hline
+\end{tabular*}
+\par\smallskip
+{\raggedright
+Only suggestions carried forward into a subsequent prompt
+are shown.
+\quad $^{\dagger}$Suggested at this step but rejected in the
+subsequent step.
+\par}
+
+\medskip
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X@{}}
+\hline
+\textnormal{\textbf{GPT-6.1 Sol, run 1}} &
+\textbf{Purpose (abridged)} \\
+\hline
+GeolocatedReporting[Reporter, Subject, Location] &
+  Preserve observations and make them available to others. \\
+OccupancyMonitoring[Entity, Location] &
+  Detect when an area reaches its occupancy limit. \\
+SelectiveSharing[Item, Audience] &
+  Grant and withdraw access for selected audiences while retaining the item. \\
+LocationTracking[Entity, Location] &
+  Let observers follow the latest known positions of moving entities. \\
+RegionDefining[Location] &
+  Define geographic regions whose boundaries can be reused. \\
+Expiring[Item] &
+  Limit how long an item remains valid. \\
+\hline
+\end{tabularx}
+\end{table*}
+
+The six one-shot catalogues were remarkably similar, even across
+models. Each contained six or seven core concepts. Despite
+differences in terminology, all six proposed separate concepts
+for recording observations, tracking moving entities, determining
+region membership, and monitoring capacity. 
+The main differences concerned how the responsibilities of
+controlling who can see sightings, limiting how long they remain
+visible, and displaying them on a map were distributed among
+concepts.
+
+The incremental approach yielded more diverse catalogues,
+ranging from four to eight concepts. The order in which concepts
+were suggested also varied considerably. Across the six runs,
+five different concepts were proposed first, suggesting no
+clear preference for a particular starting point. Interestingly,
+in all six runs, the assistant proposed capacity monitoring
+before position tracking, even though the BNP app uses vehicle
+positions to determine whether a region has reached its capacity.
+
+Despite the variability across runs, all twelve catalogues
+included distinct concepts for recording observations, tracking
+positions, and monitoring capacity. These correspond closely
+to three of the four concepts in our manual catalogue.
+
+The first one-shot catalogue proposed by GPT-6.1 Sol
+(Table~\ref{tab:one-shot}) illustrates the main differences
+with our manual catalogue (Table~\ref{tab:designercatalogue}).
+Three concepts, \texttt{EventRecording}, \texttt{PositionTracking},
+and \texttt{Thresholding}, serve purposes similar to those of
+\texttt{Logging}, \texttt{LiveTracking}, and \texttt{Thresholding},
+respectively. The assistant proposed a separate \texttt{Geofencing}
+concept to determine region membership, a responsibility we
+assigned to reactions. It also proposed three distinct concepts
+for selecting recent sightings (\texttt{TimeWindowing}), controlling
+their visibility (\texttt{Sharing}), and displaying them on a map
+(\texttt{MapAnnotating}). Our design addresses these responsibilities
+with a single \texttt{Beaconing} concept and reactions that withdraw
+and restore beacons as regional occupancy changes.
 
 \subsection{Concept Specification}
 
@@ -542,6 +683,18 @@ execution orders that exposed the duplicate withdrawal
 (Section~\ref{sec:reaction-verification}). Questioning the assistant
 can expose some of these assumptions. The verification artifacts still
 need independent review to establish which behaviors the checks cover.
+
+% something to include
+
+As Daniel Jackson pointed out, our initial incremental prompt
+asked for a single reusable concept without indicating that
+further requests would follow. This may have encouraged the
+assistant to propose a concept capable of addressing several
+requirements on its own. This could explain some surprising
+initial suggestions, such as \texttt{SmartCollection} by
+GPT-6.3 Astra. A more informative experiment would explicitly
+state the incremental nature of the task from the outset.
+
 
 \section{Open Challenges}
 
