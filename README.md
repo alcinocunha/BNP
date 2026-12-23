@@ -25,9 +25,14 @@ the models to [identify reusable concepts](#1-concept-identification),
 | [Designer](Designer/) | Manually written concept specifications, user requests and the initial BNP specification |
 | [Assistant](Assistant/) | AI-generated concept specifications and Sol's revised BNP design with disjoint regions |
 | [Combined](Combined/) | Concept specifications combining the manual and AI-generated versions, revised user requests and the final BNP design supporting overlapping regions |
+| [Interactions](Interactions/) | Markdown transcripts of all 64 shared conversations, organized by task and run |
 | [Paper](Paper/) | Paper in PDF format, LaTeX source and bibliography |
 
 ## Experiments
+
+All conversation links below open [local Markdown transcripts](Interactions/README.md)
+that can be read without signing in. Each transcript includes the original
+ChatGPT link and identifies any files referenced in the exchange.
 
 We used GPT-6.1 Sol and GPT-6.3 Astra with the *extra high* reasoning setting.
 To evaluate each task independently, we prepared our own catalogue and
@@ -132,7 +137,7 @@ overlapping regions, those orders could prevent an interaction from
 finishing or make a sighting visible in an overcrowded region. After
 exploring two revisions, we required monitored regions to be disjoint.
 
-- [Complete interaction with GPT-6.1 Sol][reactions] (Section V-C)
+- [Reaction design and verification with GPT-6.1 Sol][reactions] (Section V-C)
 - [Design with disjoint regions and its 12 reactions](Assistant/BNP.md#reactions) (Figures 3 and 4)
 - [Sol's argument for the safety invariants](Assistant/BNP.md#invariant-check)
 
@@ -181,71 +186,71 @@ restore beacons.
 }
 ```
 
-[sol-one-shot-1]: https://chatgpt.com/share/e/6b239e5d-4458-8332-b445-44fea03f2277
-[sol-one-shot-2]: https://chatgpt.com/share/e/6b239f92-e3d8-832c-ba73-9612e84e1eb1
-[sol-one-shot-3]: https://chatgpt.com/share/e/6b239fa6-1a3c-8326-9628-9f48c0aca32c
-[astra-one-shot-1]: https://chatgpt.com/share/e/6b239fbf-80e4-8331-ba16-826d9ec079e8
-[astra-one-shot-2]: https://chatgpt.com/share/e/6b23a000-2ee0-8326-904e-4e66f0133de7
-[astra-one-shot-3]: https://chatgpt.com/share/e/6b23a00a-8f04-8327-bb47-319e3bb21d5f
+[sol-one-shot-1]: Interactions/OneShot/sol-one-shot-1.md
+[sol-one-shot-2]: Interactions/OneShot/sol-one-shot-2.md
+[sol-one-shot-3]: Interactions/OneShot/sol-one-shot-3.md
+[astra-one-shot-1]: Interactions/OneShot/astra-one-shot-1.md
+[astra-one-shot-2]: Interactions/OneShot/astra-one-shot-2.md
+[astra-one-shot-3]: Interactions/OneShot/astra-one-shot-3.md
 
-[sol-1-1]: https://chatgpt.com/share/e/6b23a5f9-b5dc-8333-bc7b-bbed8a3e130e
-[sol-1-2]: https://chatgpt.com/share/e/6b23a72c-2724-832f-8b76-abdb085c9fa1
-[sol-1-3]: https://chatgpt.com/share/e/6b23a856-7fc0-8331-bb05-3b9b39c3965b
-[sol-1-4]: https://chatgpt.com/share/e/6b23a9de-88d0-832b-8bb5-fcdcf5b4a957
-[sol-1-5]: https://chatgpt.com/share/e/6b23ab1a-8dbc-8328-b174-5fcf581a5b27
-[sol-1-6]: https://chatgpt.com/share/e/6b23ae0b-8120-8328-8bf3-eb9fe8a6e7c3
-[sol-1-7]: https://chatgpt.com/share/e/6b23ae7a-26d4-8325-ac87-8af865e9f951
-[sol-2-1]: https://chatgpt.com/share/e/6b2a3045-de48-832b-b8b8-01a4d09a7c99
-[sol-2-2]: https://chatgpt.com/share/e/6b2a318c-a044-8327-ac9a-03cae2f60e0b
-[sol-2-3]: https://chatgpt.com/share/e/6b2a32c7-3870-8325-a980-14b2ce46f707
-[sol-2-4]: https://chatgpt.com/share/e/6b2a33a1-6aa0-8329-9504-6def4808925e
-[sol-2-5]: https://chatgpt.com/share/e/6b2a346e-aaa8-8326-bcf4-ecc51cc366c3
-[sol-3-1]: https://chatgpt.com/share/e/6b2a3585-9288-832b-9b51-f44c5a04b78f
-[sol-3-2]: https://chatgpt.com/share/e/6b2a371c-860c-8327-98f0-f633c4effd93
-[sol-3-3]: https://chatgpt.com/share/e/6b2a3827-808c-832a-a415-a7250751a713
-[sol-3-4]: https://chatgpt.com/share/e/6b2a38fa-c260-8333-b6de-6056a918917f
-[sol-3-5]: https://chatgpt.com/share/e/6b2a39a4-5960-832d-b18c-93757675c904
-[sol-3-6]: https://chatgpt.com/share/e/6b2a3a62-0624-8325-a3b8-6d9cf76961fe
-[sol-3-7]: https://chatgpt.com/share/e/6b2a3b3f-4ad0-832d-a7c2-dfaf6231989d
-[sol-3-8]: https://chatgpt.com/share/e/6b2a3c05-92a8-8333-b2d8-49994acecd14
+[sol-1-1]: Interactions/Incremental/sol-1-1.md
+[sol-1-2]: Interactions/Incremental/sol-1-2.md
+[sol-1-3]: Interactions/Incremental/sol-1-3.md
+[sol-1-4]: Interactions/Incremental/sol-1-4.md
+[sol-1-5]: Interactions/Incremental/sol-1-5.md
+[sol-1-6]: Interactions/Incremental/sol-1-6.md
+[sol-1-7]: Interactions/Incremental/sol-1-7.md
+[sol-2-1]: Interactions/Incremental/sol-2-1.md
+[sol-2-2]: Interactions/Incremental/sol-2-2.md
+[sol-2-3]: Interactions/Incremental/sol-2-3.md
+[sol-2-4]: Interactions/Incremental/sol-2-4.md
+[sol-2-5]: Interactions/Incremental/sol-2-5.md
+[sol-3-1]: Interactions/Incremental/sol-3-1.md
+[sol-3-2]: Interactions/Incremental/sol-3-2.md
+[sol-3-3]: Interactions/Incremental/sol-3-3.md
+[sol-3-4]: Interactions/Incremental/sol-3-4.md
+[sol-3-5]: Interactions/Incremental/sol-3-5.md
+[sol-3-6]: Interactions/Incremental/sol-3-6.md
+[sol-3-7]: Interactions/Incremental/sol-3-7.md
+[sol-3-8]: Interactions/Incremental/sol-3-8.md
 
-[astra-1-1]: https://chatgpt.com/share/e/6b23a8f7-deb0-8329-bba2-1668534f03f2
-[astra-1-2]: https://chatgpt.com/share/e/6b23b02d-6d20-8331-bff4-ea9d90177ba2
-[astra-1-3]: https://chatgpt.com/share/e/6b23b118-0bfc-8333-845b-ede2c91dbf7c
-[astra-1-4]: https://chatgpt.com/share/e/6b23b2fc-3fc4-8333-9110-35826a7c9530
-[astra-1-5]: https://chatgpt.com/share/e/6b23b461-c704-8330-9107-edc1ee81984d
-[astra-1-6]: https://chatgpt.com/share/e/6b23b684-9e2c-8333-8d32-d6585c4baf6e
-[astra-1-7]: https://chatgpt.com/share/e/6b23b66e-b858-8331-99e4-5ce40737c9b0
-[astra-1-8]: https://chatgpt.com/share/e/6b23b818-062c-8326-b9bc-2e3f69ed466c
-[astra-1-9]: https://chatgpt.com/share/e/6b23b92e-b7c0-8329-b3ea-252e5410bc30
-[astra-2-1]: https://chatgpt.com/share/e/6b2a3cd9-fc14-8331-9111-26828608a6af
-[astra-2-2]: https://chatgpt.com/share/e/6b2a3da3-95a4-832d-a097-41669dd68667
-[astra-2-3]: https://chatgpt.com/share/e/6b2a3ebd-a19c-832d-b927-d2b7ce29846d
-[astra-2-4]: https://chatgpt.com/share/e/6b2a3fdd-933c-8332-be51-3c91b666247c
-[astra-2-5]: https://chatgpt.com/share/e/6b2acf6a-302c-832e-b624-070c37651845
-[astra-2-6]: https://chatgpt.com/share/e/6b2ad0b9-cd10-8332-89b7-d08cbb84b243
-[astra-2-7]: https://chatgpt.com/share/e/6b2ad294-bb3c-8326-8797-3411597c43cc
-[astra-2-8]: https://chatgpt.com/share/e/6b2ad2b6-074c-832f-9d4d-12c270aad678
-[astra-3-1]: https://chatgpt.com/share/e/6b2a45de-a410-8325-b1d3-ae93c292db11
-[astra-3-2]: https://chatgpt.com/share/e/6b2a4680-825c-8331-800a-dfa3e40ba2ed
-[astra-3-3]: https://chatgpt.com/share/e/6b2a4711-8628-8333-8fca-ffdc400c031f
-[astra-3-4]: https://chatgpt.com/share/e/6b2a47b1-33b0-8333-947b-c72059c85815
-[astra-3-5]: https://chatgpt.com/share/e/6b2a4841-fc0c-8332-80d8-454a7ec7684c
-[astra-3-6]: https://chatgpt.com/share/e/6b2a7962-eb30-8326-b265-b4c3003a63a2
-[astra-3-7]: https://chatgpt.com/share/e/6b2a7a14-1938-832a-9e60-5af82fada2b6
-[astra-3-8]: https://chatgpt.com/share/e/6b2a7ab5-a158-832f-b2e5-9a1e2a87eb9c
+[astra-1-1]: Interactions/Incremental/astra-1-1.md
+[astra-1-2]: Interactions/Incremental/astra-1-2.md
+[astra-1-3]: Interactions/Incremental/astra-1-3.md
+[astra-1-4]: Interactions/Incremental/astra-1-4.md
+[astra-1-5]: Interactions/Incremental/astra-1-5.md
+[astra-1-6]: Interactions/Incremental/astra-1-6.md
+[astra-1-7]: Interactions/Incremental/astra-1-7.md
+[astra-1-8]: Interactions/Incremental/astra-1-8.md
+[astra-1-9]: Interactions/Incremental/astra-1-9.md
+[astra-2-1]: Interactions/Incremental/astra-2-1.md
+[astra-2-2]: Interactions/Incremental/astra-2-2.md
+[astra-2-3]: Interactions/Incremental/astra-2-3.md
+[astra-2-4]: Interactions/Incremental/astra-2-4.md
+[astra-2-5]: Interactions/Incremental/astra-2-5.md
+[astra-2-6]: Interactions/Incremental/astra-2-6.md
+[astra-2-7]: Interactions/Incremental/astra-2-7.md
+[astra-2-8]: Interactions/Incremental/astra-2-8.md
+[astra-3-1]: Interactions/Incremental/astra-3-1.md
+[astra-3-2]: Interactions/Incremental/astra-3-2.md
+[astra-3-3]: Interactions/Incremental/astra-3-3.md
+[astra-3-4]: Interactions/Incremental/astra-3-4.md
+[astra-3-5]: Interactions/Incremental/astra-3-5.md
+[astra-3-6]: Interactions/Incremental/astra-3-6.md
+[astra-3-7]: Interactions/Incremental/astra-3-7.md
+[astra-3-8]: Interactions/Incremental/astra-3-8.md
 
-[compare-catalogues]: https://chatgpt.com/share/e/6b23bbe3-ced8-832d-a589-5ab46a6b93d5
-[generate-beaconing]: https://chatgpt.com/share/e/6b23c7c0-c220-8326-bbdf-298f537aa38e
-[compare-beaconing]: https://chatgpt.com/share/e/6b23caf5-c018-8333-9f55-cfa92474151a
-[generate-livetracking]: https://chatgpt.com/share/e/6b23e297-56b8-8328-9db3-7ae39ef0c8cd
-[compare-livetracking]: https://chatgpt.com/share/e/6b23e22e-da20-8330-a037-263c6409e4e7
-[generate-logging]: https://chatgpt.com/share/e/6b23e2a7-b8e0-8333-93b5-240e687e2bdd
-[compare-logging]: https://chatgpt.com/share/e/6b2426a0-32ac-8327-9b2a-e1e8714f1587
-[generate-thresholding]: https://chatgpt.com/share/e/6b23e2b0-dc54-832c-9027-0d1ae8236242
-[compare-thresholding]: https://chatgpt.com/share/e/6b24281c-137c-832f-82ea-ca3363de75ec
-[reactions]: https://chatgpt.com/s/cx_6b23dc805b988191937955b21666e488
+[compare-catalogues]: Interactions/Evaluation/compare-catalogues.md
+[generate-beaconing]: Interactions/Specification/generate-beaconing.md
+[compare-beaconing]: Interactions/Specification/compare-beaconing.md
+[generate-livetracking]: Interactions/Specification/generate-livetracking.md
+[compare-livetracking]: Interactions/Specification/compare-livetracking.md
+[generate-logging]: Interactions/Specification/generate-logging.md
+[compare-logging]: Interactions/Specification/compare-logging.md
+[generate-thresholding]: Interactions/Specification/generate-thresholding.md
+[compare-thresholding]: Interactions/Specification/compare-thresholding.md
+[reactions]: Interactions/Reactions/reactions.md
 
-[generate-geofencing]: https://chatgpt.com/share/e/6b2ba4b3-47f8-832a-936e-f173403b854a
-[compare-geofencing]: https://chatgpt.com/share/e/6b2ba4bb-741c-832c-9f58-346615e8ab5a
-[follow-up-reactions]: https://chatgpt.com/share/e/6b2ba4c3-9e24-8327-b2ec-0140215fbece
+[generate-geofencing]: Interactions/FollowUp/generate-geofencing.md
+[compare-geofencing]: Interactions/FollowUp/compare-geofencing.md
+[follow-up-reactions]: Interactions/FollowUp/follow-up-reactions.md
