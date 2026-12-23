@@ -33,10 +33,11 @@ to a nature park app for sharing wildlife sightings,
 supporting park management, and discouraging overcrowding.
 We examined three tasks separately: identifying reusable
 concepts, specifying their behavior, and designing and
-verifying the reactions that coordinate them. Across twelve
-runs with two LLMs, incremental concept identification
-yielded more diverse designs than requesting a complete
-catalogue in a single prompt. Nevertheless, the human
+verifying the reactions that coordinate them. 
+Across twelve runs with two LLMs, requesting one concept
+at a time yielded more diverse designs than requesting
+a complete catalogue in a single prompt.
+Nevertheless, the human
 designer contributed an alternative that neither model
 had proposed. We found AI particularly effective at
 specifying individual concepts and at critically comparing
@@ -53,28 +54,32 @@ assumptions explicit during verification.
 
 \section{Case Study}
 
-We chose Michel Chaudron's Bainomugisha Nature Park (BNP) case
-study~\cite{chaudron-nature-park}, which describes a wildlife app for
-visitors and guides at a large African nature park.
+We explored how large language models could help us design
+three features of a wildlife app for visitors and guides at a large
+African nature park. Our starting point was Michel Chaudron's
+Bainomugisha Nature Park (BNP) case study~\cite{chaudron-nature-park},
+proposed for the Design \& AI Challenge at Designing 2027.
 
-We focused on three functions. Wildlife sighting sharing lets visitors
-report sightings and view those from the past 24 hours on a map.
-The park management and
-control centre function displays sightings and vehicle locations and
-archives sighting records for long-term monitoring of animal populations.
-Visitor overload prevention lets park staff set visitor limits for areas
-of the park. When an area reaches its limit, the system withholds sightings
-in that area from visitors while continuing to archive them.
+Visitors can report wildlife sightings and view reports from
+the past 24 hours on a map. The control centre monitors vehicle
+locations and keeps a full record of sightings to track animal
+populations over time.
 
-We were particularly interested in the interplay between
-these three functions. The very information that helps
-visitors locate wildlife can also contribute to overcrowding.
-We expected that designing for this combination of
-requirements would offer more opportunities to discover
-novel reusable concepts than more conventional functionality,
-such as managing user accounts, for which suitable concepts
-are already well documented in the
-literature~\cite{jackson-essence-of-software,meng-jackson-legible-software}.
+The very information that helps visitors locate wildlife can
+also contribute to overcrowding. Park staff can therefore set
+regional visitor limits. We count each vehicle as one visitor.
+When a region reaches its limit, the app stops sharing
+sightings there but continues to log them. We interpret
+this restriction as temporary. When the count falls below
+the limit, the map should show all sightings in the region
+from the past 24 hours, including those reported while
+the region was at capacity.
+
+We expected the interplay between these three features to
+offer more opportunities to discover novel reusable concepts
+than conventional features such as user account management,
+for which suitable concepts are already well documented in
+the literature~\cite{jackson-essence-of-software,meng-jackson-legible-software}.
 
 \section{Design Task}
 
@@ -178,17 +183,17 @@ which can be deleted independently.
 \begin{figure}[!tb]
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true]
 reaction dropPositionBeacon
-when LiveTracking.update(vehicle, position)
-then Beaconing.drop(vehicle, position,
-                    now + lifetime)
+  when  LiveTracking.update(vehicle, position)
+  then  Beaconing.drop(vehicle, position,
+                       now + lifetime)
 
 reaction withdrawVehicleBeacons
-when LiveTracking.delete(track)
-where vehicle = track.entity
-      tracks(vehicle) = {track}
-      beacon is in Beaconing.Beacons
-      beacon.subject = vehicle
-then Beaconing.withdraw(beacon)
+  when  LiveTracking.delete(track)
+  where vehicle = track.entity
+        tracks(vehicle) = {track}
+        beacon is in Beaconing.Beacons
+        beacon.subject = vehicle
+  then  Beaconing.withdraw(beacon)
 \end{lstlisting}
 \caption{Reactions for the vehicle-trail mini-application.}
 \label{fig:vehicle-trail}
@@ -217,13 +222,12 @@ must refer to a vehicle with at least one open track.
 We require this invariant to hold only in \emph{settled}
 states, when no reaction actions are pending. Deleting a
 vehicle's last track can temporarily leave its beacons in
-place until the scheduled withdrawals run. Such invariants
-can be checked by bounded model checking with
-Alloy~\cite{jackson-software-abstractions}.
+place until the scheduled withdrawals run. 
 
-In previous work, we developed \textsc{Foundry}, a tool
-for LLM-driven synthesis and verification of reactions
-using Alloy~6~\cite{alloy6,cunha-verified-concept-design}.
+In previous work, we developed \textsc{Foundry}~\cite{cunha-verified-concept-design},
+a tool for LLM-driven synthesis of reactions that uses
+Alloy~6~\cite{jackson-software-abstractions,alloy6} to verify
+such invariants through bounded model checking.
 We did not use \textsc{Foundry} in this study primarily
 because it does not support the concrete types required
 by the BNP app, such as geographical regions and sightings.
@@ -231,10 +235,9 @@ Moreover, in that work we relied on reactions triggering
 a special \texttt{error} action to prevent certain user
 actions. Here, we follow the more recent approach
 illustrated in the MIT course
-notes~\cite{mit-decomposing-into-concepts}, where user
-requests are modeled explicitly through a
+notes~\cite{mit-decomposing-into-concepts}, where user requests are modeled explicitly through a
 \texttt{Requesting} concept and reactions determine
-which requests result in concept actions.
+which concept actions, if any, each request triggers.
 
 \section{Interaction Style}
 
@@ -244,7 +247,8 @@ next. We therefore assembled our own catalogue of reusable concepts
 (Table~\ref{tab:designercatalogue}) and wrote their full specifications
 by hand. We used the manually identified concepts as inputs to the
 second task and their specifications as inputs to the third.
-Figure~\ref{fig:beaconing} shows one of these specifications.
+Figure~\ref{fig:beaconing} shows our specification of
+\texttt{Beaconing}.
 
 
 \begin{table}
@@ -275,19 +279,19 @@ Figure~\ref{fig:beaconing} shows one of these specifications.
 
 \subsection{Concept Identification}
 
-We explored two approaches to building the catalogue of reusable
-concepts. In the first approach, we requested the full catalogue,
-concrete types, and concept instantiations in a single response.
-In the incremental approach, we requested one concept at a time.
+We explored two approaches to building a catalogue of reusable
+concepts. In the \emph{one-shot} approach, we requested the
+entire catalogue in a single prompt, including concrete types
+and concept instantiations. In the \emph{incremental} approach,
+we requested one concept at a time.
 This allowed us to explore which concepts the assistant considered
 most useful to introduce first, and which additional concepts it
 considered necessary given those already identified. In both
 approaches, we asked for examples of each concept's use in other
 apps to make reusability an explicit criterion.
 
-
-\noindent\emph{Full-catalogue prompt, lightly edited for grammar and citation
-formatting.}
+\noindent\emph{Prompt for one-shot catalogue generation,
+lightly edited for grammar and citation formatting.}
 
 \begin{quote}
 \small
@@ -355,7 +359,9 @@ Return a markdown with the purpose, operational principle, types (including exte
 
 The initial prompt pointed to the case-study description and
 the four manually written specifications of the concepts we wanted to use. It also gave a markdown file with the concrete types to be used, the concept instantiations, and
-some desired global safety invariants. It also defined which user-interface actions could initiate interactions in the app.
+some desired global safety invariants. 
+We supplied the \texttt{Requesting} specification, which
+defines the user actions that can initiate an interaction.
 The prompt asked the assistant to \textquotedblleft{}Propose reactions to
 synchronize the concepts in order to implement the desired
 functionalities\textquotedblright{} and add the reactions to
@@ -595,11 +601,8 @@ reasoning setting.
 Figure~\ref{fig:bnp} shows the final design. As explained
 in Section~\ref{sec:reaction-verification}, we added an
 invariant requiring monitored regions to be pairwise disjoint.
-Following the MIT 6.1040 course notes~\cite{mit-decomposing-into-concepts},
-we supplemented the four concepts in Table~\ref{tab:designercatalogue}
-with \texttt{Requesting}, whose actions are the only ones
-users can invoke directly. Sol proposed the 12 reactions
-connecting these five instances.
+Sol proposed 12 reactions to coordinate the four concepts
+in Table~\ref{tab:designercatalogue} and \texttt{Requesting}.
 Visitors see sightings on \texttt{VisitorMap}, an instance
 of \texttt{Beaconing} with \texttt{Species} as its
 \texttt{Subject} type. The control centre can inspect vehicle
@@ -649,48 +652,50 @@ two branches affect different beacons and can interleave freely.
 \begin{figure}[!tb]
 \begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true]
 reaction countEntry
-when LiveTracking.update(vehicle, position)
-where track is in tracks(vehicle)
-      region is in Thresholding.Monitored
-      not inRegion(track, region)
-      inside(region, position)
-then Thresholding.increase(region)
+  when  LiveTracking.update(vehicle, position)
+  where track is in tracks(vehicle)
+        region is in Thresholding.Monitored
+        not inRegion(track, region)
+        inside(region, position)
+  then  Thresholding.increase(region)
 
 reaction countExit
-when LiveTracking.update(vehicle, position)
-where track is in tracks(vehicle)
-      region is in Thresholding.Monitored
-      inRegion(track, region)
-      not inside(region, position)
-then Thresholding.decrease(region)
+  when  LiveTracking.update(vehicle, position)
+  where track is in tracks(vehicle)
+        region is in Thresholding.Monitored
+        inRegion(track, region)
+        not inside(region, position)
+  then  Thresholding.decrease(region)
 
 reaction hideOverloadedRegion
-when Thresholding.increase(region):
-     returns (changed)
-where changed = True
-      beacon is in VisitorMap.Beacons
-      beacon.expiration > now
-      inside(region, beacon.position)
-then VisitorMap.withdraw(beacon)
+  when  Thresholding.increase(region):
+        returns (changed)
+  where changed = True
+        beacon is in VisitorMap.Beacons
+        beacon.expiration > now
+        inside(region, beacon.position)
+  then  VisitorMap.withdraw(beacon)
 
 reaction restoreRecoveredRegion
-when Thresholding.decrease(region):
-     returns (changed)
-where changed = True
-      (species, position, expiration)
-        is in recentSightings
-      inside(region, position)
-      not shown(species, position, expiration)
-then VisitorMap.drop(species, position, expiration)
+  when  Thresholding.decrease(region):
+        returns (changed)
+  where changed = True
+        (species, position, expiration)
+          is in recentSightings
+        inside(region, position)
+        not shown(species, position, expiration)
+  then  VisitorMap.drop(species, position, 
+                        expiration)
 \end{lstlisting}
 \caption{Reactions in the cascade from a vehicle position update.}
 \label{fig:position-update-cascade}
 \end{figure}
 
-The set \texttt{recentSightings} contains distinct tuples of species,
-position, and expiration from the log. It includes only tuples whose
-expiration, 24 hours after logging, is still in the future.
-\texttt{shown} tests whether a beacon with that tuple already exists.
+The final visibility invariant explicitly excludes expired
+beacons from the map. The set \texttt{recentSightings} contains
+the distinct triples of species, position, and expiration for
+sightings logged in the past 24 hours. \texttt{shown} tests
+whether a matching beacon already exists.
 
 \section{Evaluation of AI Output}
 \label{sec:evaluation}
@@ -725,18 +730,18 @@ particularly \texttt{Beaconing}, whose geographical and
 temporal aspects it considered to belong naturally together.
 It identified the absence of \texttt{Geofencing} as its main
 weakness. Conversely, it considered that Sol had taken
-decomposition too far. Interestingly, Astra proposed two
-alternative catalogues, both of which it preferred to either
-original proposal. One was essentially our catalogue extended
-with \texttt{Geofencing}. Its preferred alternative retained
-only four of Sol's seven concepts, dispensing with
+decomposition too far.
+Astra proposed two alternatives it
+preferred to both original catalogues. One added
+\texttt{Geofencing} to ours. Its preferred alternative
+retained four of Sol's seven concepts, dropping
 \texttt{TimeWindowing}, \texttt{Sharing}, and
-\texttt{MapAnnotating}. It argued that a sighting is
-fundamentally a historical observation whose visibility
-can be determined from its timestamp and regional occupancy,
-and that displaying sightings on a map is merely a
-visualization of existing state. We agree with these
-observations.
+\texttt{MapAnnotating}. Astra argued that the map is simply
+a view of the log filtered by time and regional occupancy.
+We agree that visibility can be derived this way, but
+prefer to retain \texttt{Beaconing}. Its \texttt{withdraw}
+and \texttt{expire} actions make explicit why a sighting
+disappears from the map and whether it can reappear.
 
 \subsection{Concept Specification}
 
@@ -944,13 +949,13 @@ in~\cite{cunha-verified-concept-design} for a restricted
 reaction language provides a starting point for this
 endeavor.
 
-A formal syntax and semantics would also enable a purely
-symbolic translation of application specifications into
-Alloy, eliminating the need to rely on an LLM for this
-translation, as currently done
-in~\cite{cunha-verified-concept-design}. Besides checking
-application-specific safety invariants, verification tools
-should also check general properties of reaction systems,
+Such a formalization would also enable a purely symbolic
+translation of application specifications into Alloy or
+other languages amenable to model checking. This would
+eliminate the need for the LLM-based translation used
+in \textsc{Foundry}~\cite{cunha-verified-concept-design}. 
+Besides checking application-specific safety invariants,
+verification tools should also check general properties,
 such as whether every interaction eventually settles.
 
 Finally, it remains to be investigated to what extent
