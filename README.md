@@ -69,11 +69,10 @@ GPT-6.3 Astra Extra High:
 2. https://chatgpt.com/share/e/6b2a3da3-95a4-832d-a097-41669dd68667
 3. https://chatgpt.com/share/e/6b2a3ebd-a19c-832d-b927-d2b7ce29846d
 4. https://chatgpt.com/share/e/6b2a3fdd-933c-8332-be51-3c91b666247c
-5. https://chatgpt.com/share/e/6b2a41da-f490-832c-a1d7-53631a98c824
-6. https://chatgpt.com/share/e/6b2a42c5-8ff8-832d-93b6-62e4bcced820
-7. https://chatgpt.com/share/e/6b2a439d-0ef4-8330-89f6-8a3001e9efa9
-8. https://chatgpt.com/share/e/6b2a4470-6ad0-8327-9ead-889ed5085d07
-9. https://chatgpt.com/share/e/6b2a44f4-5278-8332-9b2e-33dca46567bf
+5. https://chatgpt.com/share/e/6b2acf6a-302c-832e-b624-070c37651845
+6. https://chatgpt.com/share/e/6b2ad0b9-cd10-8332-89b7-d08cbb84b243
+7. https://chatgpt.com/share/e/6b2ad294-bb3c-8326-8797-3411597c43cc
+8. https://chatgpt.com/share/e/6b2ad2b6-074c-832f-9d4d-12c270aad678
 
 GPT-6.3 Astra Extra High:
 
