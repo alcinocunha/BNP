@@ -69,11 +69,11 @@ The very information that helps visitors locate wildlife can
 also contribute to overcrowding. Park staff can therefore set
 regional visitor limits. We count each vehicle as one visitor.
 When a region reaches its limit, the app stops sharing
-sightings there but continues to log them. We interpret
-this restriction as temporary. When the count falls below
-the limit, the map should show all sightings in the region
-from the past 24 hours, including those reported while
-the region was at capacity.
+sightings there but continues to log them.
+We interpret this restriction as temporary. A sighting
+logged in the past 24 hours should be visible whenever
+all regions containing it are below capacity, even if
+one was full when it was reported.
 
 We expected the interplay between these three features to
 offer more opportunities to discover novel reusable concepts
@@ -313,9 +313,6 @@ which concrete types you would use in the app and how you would
 instantiate the concepts.
 \end{quote}
 
-
-
-
 In the incremental approach, the initial prompt requested a single
 reusable concept along with its \textquotedblleft{}name, parameters,
 purpose, operational principle, and uses of that concept in other
@@ -392,8 +389,8 @@ specified the four concepts in our manually prepared catalogue,
 and designed reactions to coordinate them in the BNP app.
 Our GitHub repository\footnote{\url{https://github.com/alcinocunha/BNP}}
 contains both the manual and AI-generated concept specifications,
-as well as the initial and final versions of the BNP app
-specification. The repository's README also provides links to
+as well as the BNP app
+specifications discussed below. The repository's README also provides links to
 all the interactions with the assistant.
 
 \subsection{Concept Identification}
@@ -455,7 +452,7 @@ A dash indicates that no separate concept was proposed for that purpose.
 \hline
 \textnormal{\textbf{GPT-6.1 Sol, run 1}} &
 \textbf{Purpose (abridged)} &
-\textbf{Counterpart in the final BNP design} \\
+\textbf{Counterpart in the design of Fig.~\ref{fig:bnp}} \\
 \hline
 EventRecording[Reporter, Subject, Location] &
   Preserve reports for later consultation. &
@@ -598,7 +595,7 @@ for concept identification. We therefore performed one
 run with GPT-6.1 Sol, again using the \emph{extra high}
 reasoning setting.
 
-Figure~\ref{fig:bnp} shows the final design. As explained
+Figure~\ref{fig:bnp} shows Sol's revised design. As explained
 in Section~\ref{sec:reaction-verification}, we added an
 invariant requiring monitored regions to be pairwise disjoint.
 Sol proposed 12 reactions to coordinate the four concepts
@@ -631,7 +628,7 @@ visible on the map.
 \draw[->] (thr) -- node[count]{2} (map);
 \draw[->] (log) -- node[count]{1} (map);
 \end{tikzpicture}
-\caption{Final BNP design. Arrows point from the concept instance in
+\caption{Design with disjoint regions. Arrows point from the concept instance in
 the \texttt{when} clause to the one in the \texttt{then} clause.
 Labels count reactions. The self-loop accounts for vehicles
 already inside a region when monitoring starts.}
@@ -691,7 +688,7 @@ reaction restoreRecoveredRegion
 \label{fig:position-update-cascade}
 \end{figure}
 
-The final visibility invariant explicitly excludes expired
+The revised visibility invariant explicitly excludes expired
 beacons from the map. The set \texttt{recentSightings} contains
 the distinct triples of species, position, and expiration for
 sightings logged in the past 24 hours. \texttt{shown} tests
@@ -738,10 +735,12 @@ retained four of Sol's seven concepts, dropping
 \texttt{TimeWindowing}, \texttt{Sharing}, and
 \texttt{MapAnnotating}. Astra argued that the map is simply
 a view of the log filtered by time and regional occupancy.
-We agree that visibility can be derived this way, but
-prefer to retain \texttt{Beaconing}. Its \texttt{withdraw}
-and \texttt{expire} actions make explicit why a sighting
-disappears from the map and whether it can reappear.
+We initially preferred to retain \texttt{Beaconing}.
+Its \texttt{withdraw} and \texttt{expire} actions make
+explicit why a sighting disappears from the map and
+whether it can reappear. However, a subsequent experiment
+led us to adopt Astra's preferred alternative
+(Section~VI).
 
 \subsection{Concept Specification}
 
@@ -841,22 +840,16 @@ the second required substantially more complex reaction
 guards. Dissatisfied with both solutions, we decided to
 require monitored regions to be disjoint and asked Sol
 to simplify the reactions accordingly. Sol reported that
-the final design passed simulation checks for overlap
+the revised design passed simulation checks for overlap
 rejection and arbitrary ordering of pending reactions.
 
 \section{Reflections}
 
-Preparing our own catalogue and specifications independently
-of the assistant had an unexpected benefit. Although our
-original motivation was to assess each design task separately,
-the human designer also contributed to the diversity of the
-designs under consideration. Despite twelve runs with two
-different models, the assistant never proposed a concept
-quite like \texttt{Beaconing}, which Astra subsequently
-considered particularly attractive. Had we started from
-an AI-generated catalogue and progressively refined it
-with the assistant, we might never have considered this
-alternative.
+Preparing our own catalogue independently of the assistant
+had an unexpected benefit. It broadened the range of designs
+we considered. In twelve runs, neither model proposed a
+concept quite like \texttt{Beaconing}, yet Astra found it
+particularly attractive when evaluating our catalogue.
 
 We found the assistant particularly effective at comparing
 and combining alternative designs. Asking it to critically
@@ -868,6 +861,20 @@ Yet, when comparing the two catalogues, Astra questioned
 the need for such a concept, suggesting that recent
 sightings could simply be selected by querying the
 recorded events.
+
+Interestingly, Astra had already anticipated a benefit
+of its preferred catalogue that we only fully appreciated
+later. When comparing the catalogues, it sketched the
+reactions for its preferred alternative and explicitly
+observed that deriving visibility from the log naturally
+accommodates overlapping regions. We added \texttt{Geofencing} to our catalogue and
+repeated the reaction synthesis experiment with
+overlapping regions. The difficulties we encountered
+in keeping the beacons consistent with the log and regional
+occupancy eventually convinced us to adopt Astra's preferred
+four-concept decomposition. What had been an invariant
+for the reactions to preserve became the definition of
+a view.
 
 We found the assistant more adept than ourselves at writing
 internally coherent concept specifications. We were
@@ -910,14 +917,6 @@ recognize that it excluded valid executions.
 We would be reluctant to rely on such verification
 without an independent assessment of the correspondence
 between the design and the verification model.
-
-The resolution of the problems with overlapping regions
-also illustrates the importance of human design judgment.
-Although the assistant was able to accommodate overlapping
-regions, we considered the additional flexibility
-insufficient to justify the resulting complexity.
-Reconsidering a design decision proved more fruitful
-than continuing to refine the proposed reactions.
 
 Our experience suggests that the degree of freedom given
 to an AI assistant should depend on the design task.
@@ -967,9 +966,7 @@ use of AI in concept design.
 
 \section*{Acknowledgments}
 
-This work is supported by Portuguese national funds through
-FCT -- Fundação para a Ciência e a Tecnologia, I.P.,
-under project 2026.32.MIT~Portugal.
+This work is supported by national funds through FCT -- Fundação para a Ciência e a Tecnologia, I.P. (Portuguese Foundation for Science and Technology), under the MIT Portugal Program (project reference 2026.32.MIT Portugal).
 
 I thank Daniel Jackson and Eagon Meng for their insightful
 comments and suggestions following a presentation of
@@ -977,7 +974,7 @@ this work to them.
 
 GPT-6.2 Sol assisted in drafting the original submission
 from detailed outlines I provided. GPT-6.3
-Astra assisted in revising the paper and preparing the
+Astra assisted in revising and preparing the
 final version. Through its ChatGPT for Academic Researchers
 program, OpenAI provided complimentary access to the
 models used in the experiments.
